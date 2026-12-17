@@ -1,4 +1,24 @@
-# DispatchOps — Delivery Management Console
+# DispatchOps — Delivery Management Console 
+## Tech Stack
+
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?logo=leaflet&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?logo=jsonwebtokens&logoColor=white)
+
+| Layer | Technologies |
+|---|---|
+| Backend | Node.js, Express, TypeScript, Socket.IO, Zod |
+| Database | PostgreSQL, Drizzle ORM, raw SQL transactions |
+| Frontend | React, Vite, Tailwind CSS, Leaflet (OpenStreetMap), Recharts |
+| Auth | JWT, bcrypt, role-based access control |
+| Hosting | Render |
 
 Full-stack real-time delivery operations console built with Node.js, Express, PostgreSQL (Cloud SQL + Drizzle ORM), Socket.IO, React, Tailwind CSS, Leaflet (OpenStreetMap), and Recharts.
 

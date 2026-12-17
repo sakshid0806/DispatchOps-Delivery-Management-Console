@@ -1,0 +1,16 @@
+# Don't count TypeScript files
+*.ts linguist-detectable=false
+*.tsx linguist-detectable=false
+
+# Count these even if GitHub normally ignores them
+*.html linguist-detectable=true
+*.css linguist-detectable=true
+
+# Ignore a folder of copied or third-party code
+libs/** linguist-vendored
+
+# Ignore generated files
+build/** linguist-generated
+
+# Treat a file type as another language
+*.tpl linguist-language=HTML

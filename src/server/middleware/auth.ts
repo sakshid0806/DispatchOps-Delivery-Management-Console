@@ -4,6 +4,28 @@ import type { ZodTypeAny } from 'zod';
 import { eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
 import { riders, users, type UserRole } from '../../db/schema.ts';
+import { getJwtSecret } from '../config/runtimeConfig.ts';
+import { AppError } from '../errors.ts';
+
+export interface AuthenticatedUser {
+  userId: number;
+  email: string;
+  name: string;
+  role: UserRole;
+  riderId: number | null;
+  authProvider: 'jwt';
+}
+
+export interface AuthRequest extends Request {
+  user?: AuthenticatedUser;
+}
+
+interface JwtPayloadShape {
+  sub: number | string;
+  role: UserRole;
+  riderId: number | null;
+}
+
 export async function resolveUserFromToken(token: string): Promise<AuthenticatedUser> {
   const decoded = jwt.verify(token, getJwtSecret()) as JwtPayloadShape;
   const userId = Number(decoded.sub);
@@ -18,5 +40,100 @@ export async function resolveUserFromToken(token: string): Promise<Authenticated
     riderId = rider?.id ?? null;
   }
 
-  return { userId: user.id, email: user.email, name: user.name, role: user.role, riderId, authProvider: 'jwt' };
+  return {
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    riderId,
+    authProvider: 'jwt',
+  };
+}
+
+export async function verifyAuth(
+  req: AuthRequest,
+  _res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    next(new AppError(401, 'UNAUTHORIZED', 'Authentication token is required.'));
+    return;
+  }
+
+  const token = authHeader.slice('Bearer '.length).trim();
+  if (!token) {
+    next(new AppError(401, 'UNAUTHORIZED', 'Authentication token is empty.'));
+    return;
+  }
+
+  try {
+    req.user = await resolveUserFromToken(token);
+    next();
+  } catch {
+    next(new AppError(401, 'INVALID_TOKEN', 'Invalid or expired authentication token.'));
+  }
+}
+
+export function requireRole(...allowedRoles: UserRole[]) {
+  return (req: AuthRequest, _res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      next(new AppError(401, 'UNAUTHORIZED', 'Authentication required.'));
+      return;
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      next(
+        new AppError(
+          403,
+          'FORBIDDEN',
+          `Access denied. Required role: ${allowedRoles.join(' or ')}.`,
+        ),
+      );
+      return;
+    }
+
+    next();
+  };
+}
+
+export function validate(schema: ZodTypeAny) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      const msg = firstIssue
+        ? `${firstIssue.path.join('.') || 'input'}: ${firstIssue.message}`
+        : 'Invalid request payload.';
+      next(new AppError(400, 'VALIDATION_ERROR', msg));
+      return;
+    }
+    req.body = parsed.data;
+    next();
+  };
+}
+
+export function errorHandler(
+  err: unknown,
+  _req: Request,
+  res: Response,
+  _next: NextFunction,
+): void {
+  if (err instanceof AppError) {
+    res.status(err.statusCode).json({
+      error: {
+        code: err.code,
+        message: err.message,
+      },
+    });
+    return;
+  }
+
+  console.error('Unhandled server error:', err);
+  res.status(500).json({
+    error: {
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'An unexpected error occurred.',
+    },
+  });
 }

@@ -7,7 +7,7 @@ import { formatActivityMessage, transitionOrder } from './orderStateMachine.ts';
 let isAutoCancelRunning = false;
 
 export async function runAutoCancelPass(): Promise<number> {
-  if (isAutoCancelRunning || simRuntimeState.paused) return 0;
+  if (isAutoCancelRunning) return 0;
   isAutoCancelRunning = true;
 
   const cancelledItems: Array<{

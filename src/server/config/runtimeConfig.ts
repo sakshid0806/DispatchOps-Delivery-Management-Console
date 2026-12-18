@@ -32,14 +32,14 @@ const initialSpeed = Number(process.env['SIM_SPEED_MULTIPLIER'] || 1);
 const validSpeed =
   initialSpeed === 5 || initialSpeed === 10 || initialSpeed === 20 ? initialSpeed : 1;
 
-const initialAutoCancel = Number(process.env['AUTO_CANCEL_SECONDS'] || 300);
+const initialAutoCancel = Number(process.env['AUTO_CANCEL_SECONDS'] || 120);
 
 export const simRuntimeState: SimRuntimeState = {
   speedMultiplier: validSpeed,
   paused: false,
   autoCancelSeconds:
-    Number.isFinite(initialAutoCancel) && initialAutoCancel >= 20 && initialAutoCancel <= 300
+    Number.isFinite(initialAutoCancel) && initialAutoCancel >= 20 && initialAutoCancel <= 120
       ? initialAutoCancel
-      : 300,
+      : 120,
   simTickMs: Number(process.env['SIM_TICK_MS'] || 1000),
 };

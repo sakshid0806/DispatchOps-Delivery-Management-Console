@@ -199,7 +199,7 @@ export async function runSeed() {
     const isTimeout = i >= 10;
     const minutesAgo = 15 + Math.floor(Math.random() * 900);
     const createdAt = new Date(now - minutesAgo * 60_000);
-    const cancelledAt = new Date(createdAt.getTime() + (isTimeout ? 300_000 : 45_000));
+    const cancelledAt = new Date(createdAt.getTime() + (isTimeout ? 120_000 : 45_000));
 
     const [order] = await db
       .insert(orders)
@@ -223,7 +223,7 @@ export async function runSeed() {
         fromStatus: 'placed',
         toStatus: 'cancelled',
         actor: isTimeout ? 'system:autocancel' : 'admin:1',
-        note: isTimeout ? 'Not accepted within 300 seconds' : 'Cancelled by admin',
+        note: isTimeout ? 'Not accepted within 120 seconds' : 'Cancelled by admin',
         createdAt: cancelledAt,
       },
     );

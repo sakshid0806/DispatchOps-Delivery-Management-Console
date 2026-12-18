@@ -32,7 +32,7 @@ const registerSchema = z.object({
   role: z.enum(['admin', 'rider']).default('admin'),
 });
 
-authRouter.post('/register', validate(registerSchema), async (req, res, next) => {
+authRouter.post('/register', verifyAuth, requireRole('admin'), validate(registerSchema), async (req, res, next) => {
   try {
     const { name, email, password, role } = req.body as z.infer<typeof registerSchema>;
     const normalizedEmail = email.toLowerCase();

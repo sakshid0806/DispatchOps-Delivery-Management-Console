@@ -25,6 +25,7 @@ export interface ScoredCandidate {
 }
 
 export function scoreAndRankRiders(
+
   candidates: CandidateRiderRow[],
   store: { lat: number; lng: number },
 ): ScoredCandidate[] {
@@ -49,11 +50,11 @@ export function scoreAndRankRiders(
       };
     })
     .sort((a, b) => {
-      if (Math.abs(a.score - b.score) > 1e-6) return a.score - b.score;
-      if (a.activeOrders !== b.activeOrders) return a.activeOrders - b.activeOrders;
-      if (a.totalDelivered !== b.totalDelivered) return a.totalDelivered - b.totalDelivered;
-      return a.id - b.id;
-    });
+  if (Math.abs(a.distanceKm - b.distanceKm) > 1e-6) return a.distanceKm - b.distanceKm;
+  if (a.activeOrders !== b.activeOrders) return a.activeOrders - b.activeOrders;
+  if (a.totalDelivered !== b.totalDelivered) return a.totalDelivered - b.totalDelivered;
+  return a.id - b.id;
+});
 }
 
 /**
@@ -149,12 +150,11 @@ export async function assignOrder(orderId: number): Promise<{
     const runnerUp = ranked[1];
 
     const distPart = best.distanceKm.toFixed(2);
-    const loadPart = (FAIRNESS_WEIGHTS.activeOrders * best.activeOrders).toFixed(2);
-    const fairPart = (FAIRNESS_WEIGHTS.totalDelivered * best.totalDelivered).toFixed(2);
+   
 
     const assignmentReason = runnerUp
-      ? `Picked ${best.name}: ${distPart} km away, ${best.activeOrders} active (Score ${best.score.toFixed(2)} = dist ${distPart} + load ${loadPart} + fairness ${fairPart}). Next best: ${runnerUp.name} at ${runnerUp.distanceKm.toFixed(2)} km.`
-      : `Picked ${best.name}: ${distPart} km away, ${best.activeOrders} active (Score ${best.score.toFixed(2)} = dist ${distPart} + load ${loadPart} + fairness ${fairPart}).`;
+  ? `Picked ${best.name}: nearest free rider, ${distPart} km from store, ${best.activeOrders} active order(s). Next nearest: ${runnerUp.name} at ${runnerUp.distanceKm.toFixed(2)} km.`
+  : `Picked ${best.name}: only free rider, ${distPart} km from store, ${best.activeOrders} active order(s).`;
 
     const top3Note = ranked
       .slice(0, 3)
